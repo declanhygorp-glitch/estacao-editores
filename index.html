@@ -201,12 +201,13 @@ tr:last-child td{border-bottom:0}
 tr.mine td{background:linear-gradient(90deg,var(--soft),transparent 60%)}
 td.num{color:var(--muted);text-align:center;width:40px}
 .sbar{display:block;width:4px;height:28px;border-radius:3px;background:var(--dim)}
-.sbar.s-fazendo{background:var(--blue)}.sbar.s-concluido{background:var(--ok)}.sbar.s-pendente{background:var(--amber)}
+.sbar.s-fazendo{background:var(--blue)}.sbar.s-corrigindo{background:#f97316}.sbar.s-concluido{background:var(--ok)}.sbar.s-pendente{background:var(--amber)}
 .lang-cell{display:flex;align-items:center;gap:8px;font-weight:600;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--input);white-space:nowrap}
 td .in{padding:7px 10px;font-size:13px}
 .pill.in{font-weight:600}
 .s-pendente.pill{background-color:var(--graySoft)}
 .s-fazendo.pill{background-color:var(--blueSoft);color:#93b8ff;border-color:rgba(59,130,246,.45)}
+.s-corrigindo.pill{background-color:rgba(249,115,22,.14);color:#fdba74;border-color:rgba(249,115,22,.5)}
 .s-concluido.pill,.r-revisado.pill{background-color:var(--okSoft);color:var(--ok);border-color:var(--okGlow)}
 .r-revisando.pill,.u-media.pill{background-color:var(--amberSoft);color:var(--amber);border-color:rgba(245,158,11,.4)}
 .r-correcao.pill,.u-alta.pill{background-color:var(--redSoft);color:#ff8a8a;border-color:rgba(239,68,68,.45)}
@@ -323,8 +324,11 @@ const OWNER_EMAIL = 'declanhygorp@gmail.com'; // sempre administrador
 /* ---------------- constantes ---------------- */
 const AREAS = [{id:'vocal',name:'Vocal'},{id:'efeitos',name:'Efeitos'},{id:'musica',name:'Música'}];
 const ROLES = {admin:'Administrador / sócio',gerente:'Gerente',vocal:'Editor de vocal',efeitos:'Editor de efeitos',musica:'Editor de música',material:'Editor de material',revisor:'Revisor'};
-const STATUS = {pendente:'Pendente',fazendo:'Fazendo',concluido:'Concluído'};
-const REVIEW = {pendente:'Pendente',revisando:'Revisando',correcao:'Correção',revisado:'Revisado'};
+const STATUS = {pendente:'Pendente',fazendo:'Fazendo',corrigindo:'Corrigindo',concluido:'Concluído'};
+const isLangArea = a => a==='vocal';
+const unitW = (a,n) => isLangArea(a)?(n===1?'idioma':'idiomas'):(n===1?'faixa':'faixas');
+const areaFlag = (a,l) => isLangArea(a)?flagImg(l):'';
+const REVIEW = {pendente:'Pendente',revisando:'Revisando',correcao:'Corrigir',revisado:'Revisado'};
 const URG = {baixa:'Baixa',media:'Média',alta:'Alta'};
 const CATS = {revisao:['Revisão','#f59e0b'],vocal:['Vocal','#e11d2e'],efeitos:['Efeitos','#8b5cf6'],musica:['Música','#3b82f6'],gerente:['Gerente / bônus','#22c55e'],material:['Material','#14b8a6'],outros:['Outros','#9ca3af']};
 const brl = n => (Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -774,13 +778,13 @@ function areaView(f){
   <div class="toolbar">
     <h3 class="display">${area.name}</h3>
     <span class="switch ${onlyMine?'on':''}" data-act="onlyMine"><i></i>Só os meus</span>
-    ${freeRev&&(has('revisor')||ad)?`<span class="badge" style="border-color:var(--amber);color:var(--amber)">👀 ${freeRev} idioma(s) sem revisor</span>`:''}
+    ${freeRev&&(has('revisor')||ad)?`<span class="badge" style="border-color:var(--amber);color:var(--amber)">👀 ${freeRev} ${unitW(tab,freeRev)} sem revisor</span>`:''}
     <div class="spacer"></div>
-    ${ad&&f.status!=='concluido'?`<button class="btn primary" data-act="assign">+ Atribuir idiomas</button>`:''}
+    ${ad&&f.status!=='concluido'?`<button class="btn primary" data-act="assign">+ Atribuir ${isLangArea(tab)?'idiomas':'faixas'}</button>`:''}
   </div>
   ${keys.length?`<div class="card">${keys.map(k=>groupHtml(k,groups[k])).join('')}
     <div class="foot-note">Clique nos campos para editar — salvamento automático e sincronização em tempo real.</div></div>`
-  :`<div class="card"><div class="empty"><div class="display">Nada por aqui</div>${onlyMine?'Você não tem idiomas nesta área.':ad?'Use “Atribuir idiomas” para distribuir o trabalho.':'Nenhum idioma atribuído nesta área ainda.'}</div></div>`}`;
+  :`<div class="card"><div class="empty"><div class="display">Nada por aqui</div>${onlyMine?`Você não tem ${unitW(tab,2)} nesta área.`:ad?`Use “Atribuir ${unitW(tab,2)}” para distribuir o trabalho.`:`Nada atribuído nesta área ainda.`}</div></div>`}`;
 }
 function groupHtml(uid,list){
   const s=areaStats(list), ad=canManage();
@@ -790,17 +794,17 @@ function groupHtml(uid,list){
     const price=isAdmin()&&finance._prices?num(filmPrices(selId)[tab]):0;
     return `<div class="group">
     <div class="group-h" style="border-left-color:var(--ok);background:linear-gradient(90deg,var(--okSoft),var(--panel2) 60%)"><div class="avatar" style="color:var(--ok);border-color:var(--okGlow)">✋</div><span class="nm">Disponíveis para pegar</span>
-      <span class="pill-c mono">${list.length} ${list.length===1?'idioma':'idiomas'}</span>
-      ${price?`<span class="pill-c mono" title="Custo previsto destes idiomas">≈ ${brl(price*list.length)}</span>`:''}
-      <span style="margin-left:auto;font-size:12.5px;color:${lockEd?'var(--amber)':'var(--muted)'}">${lockEd?`🔒 Conclua seus ${lockEd} idioma(s) em aberto para pegar mais`:canTake?'Clique em “Pegar” nos idiomas que você quer fazer':'Quem tem o cargo desta área pode pegar'}</span></div>
-    <div class="tbl-wrap"><table><thead><tr><th style="width:14px"></th><th>Idioma</th><th style="text-align:center">Nº</th><th>Urgência</th><th>Entrega prevista</th><th>Revisor</th><th>${ad?'Dar para':''}</th><th></th>${ad?'<th></th>':''}</tr></thead>
+      <span class="pill-c mono">${list.length} ${unitW(tab,list.length)}</span>
+      ${price?`<span class="pill-c mono" title="Custo previsto">≈ ${brl(price*list.length)}</span>`:''}
+      <span style="margin-left:auto;font-size:12.5px;color:${lockEd?'var(--amber)':'var(--muted)'}">${lockEd?`🔒 Conclua seus ${lockEd} trabalho(s) em aberto para pegar mais`:canTake?`Clique em “Pegar” nas ${isLangArea(tab)?'linhas':'faixas'} que você quer fazer`:'Quem tem o cargo desta área pode pegar'}</span></div>
+    <div class="tbl-wrap"><table><thead><tr><th style="width:14px"></th><th>${isLangArea(tab)?'Idioma':'Faixa'}</th><th style="text-align:center">Nº</th><th>Urgência</th><th>Entrega prevista</th><th>Revisor</th><th>${ad?'Dar para':''}</th><th></th>${ad?'<th></th>':''}</tr></thead>
     <tbody>${list.map((t,i)=>freeRowHtml(t,i,canTake,lockEd)).join('')}</tbody></table></div></div>`;
   }
   return `<div class="group">
     <div class="group-h"><div class="avatar">${esc(initials(userName(uid)))}</div><span class="nm">${esc(userName(uid))}${uid===me.uid?' <small style="color:var(--accent);font-weight:600">(você)</small>':''}</span>
-      <span class="pill-c mono">${list.length} ${list.length===1?'idioma':'idiomas'}</span>
+      <span class="pill-c mono">${list.length} ${unitW(tab,list.length)}</span>
       <div class="mini-bar" title="${s.pct}% concluído"><i style="width:${s.pct}%"></i></div><span class="mono" style="font-size:12px;color:var(--muted);width:38px">${s.pct}%</span></div>
-    <div class="tbl-wrap"><table><thead><tr><th style="width:14px"></th><th>Idioma</th><th style="text-align:center">Nº</th><th>Início</th><th>Entrega</th><th>Urgência</th><th>Revisor</th><th>Status revisão</th><th>Status</th>${ad?'<th></th>':''}</tr></thead>
+    <div class="tbl-wrap"><table><thead><tr><th style="width:14px"></th><th>${isLangArea(tab)?'Idioma':'Faixa'}</th><th style="text-align:center">Nº</th><th>Início</th><th>Correção</th><th>Entrega</th><th>Urgência</th><th>Revisor</th><th>Status revisão</th><th>Status</th>${ad?'<th></th>':''}</tr></thead>
     <tbody>${list.map((t,i)=>rowHtml(t,i)).join('')}</tbody></table></div></div>`;
 }
 function selectHtml(field,opts,val,enabled,prefix,tid){
@@ -810,7 +814,7 @@ function freeRowHtml(t,i,canTake,lockEd){
   const ad=canManage(), editors=users.filter(u=>u.active!==false&&(u.roles||[]).includes(tab));
   return `<tr>
     <td><span class="sbar" style="background:var(--ok)"></span></td>
-    <td><div class="lang-cell">${flagImg(t.lang)}${esc(t.lang)}</div></td>
+    <td><div class="lang-cell">${areaFlag(t.area,t.lang)}${esc(t.lang)}</div></td>
     <td class="num mono">${i+1}</td>
     <td>${selectHtml('urgency',URG,t.urgency||'media',ad,'u-',t.id)}</td>
     <td>${ad?`<input type="date" class="in" data-t="${t.id}" data-f="delivery" value="${esc(t.delivery||'')}">`:`<span class="mono" style="color:var(--muted)">${fmtD(t.delivery)}</span>`}</td>
@@ -826,9 +830,10 @@ function rowHtml(t,i){
   const reviewers=users.filter(u=>u.active!==false&&(u.roles||[]).includes('revisor'));
   return `<tr class="${t.editorUid===me.uid||t.reviewerUid===me.uid?'mine':''}">
     <td><span class="sbar s-${t.status}"></span></td>
-    <td>${ad?`<div style="display:flex;align-items:center;gap:8px;min-width:190px">${flagImg(t.lang)||'<span class="flag" style="display:inline-block;background:var(--panel3)"></span>'}<input class="in" style="font-weight:600" data-t="${t.id}" data-f="lang" value="${esc(t.lang)}"></div>`:`<div class="lang-cell">${flagImg(t.lang)}${esc(t.lang)}${t.editorUid===me.uid&&(t.status||'pendente')==='pendente'&&!closed?`<button class="icon-btn" style="margin-left:auto" title="Devolver este idioma (volta para Disponíveis)" data-act="releaseTask" data-id="${t.id}">↩</button>`:''}</div>`}</td>
+    <td>${ad?`<div style="display:flex;align-items:center;gap:8px;min-width:190px">${isLangArea(t.area)?(flagImg(t.lang)||'<span class="flag" style="display:inline-block;background:var(--panel3)"></span>'):''}<input class="in" style="font-weight:600" data-t="${t.id}" data-f="lang" value="${esc(t.lang)}"></div>`:`<div class="lang-cell">${areaFlag(t.area,t.lang)}${esc(t.lang)}${t.editorUid===me.uid&&(t.status||'pendente')==='pendente'&&!closed?`<button class="icon-btn" style="margin-left:auto" title="Devolver (volta para Disponíveis)" data-act="releaseTask" data-id="${t.id}">↩</button>`:''}</div>`}</td>
     <td class="num mono">${i+1}</td>
     <td><input type="date" class="in" data-t="${t.id}" data-f="start" value="${esc(t.start||'')}" ${ad?'':'disabled title="Só administradores mudam as datas"'}></td>
+    <td><input type="date" class="in" data-t="${t.id}" data-f="correction" value="${esc(t.correction||'')}" ${ad?'':'disabled title="Só administradores mudam as datas"'}></td>
     <td><input type="date" class="in" data-t="${t.id}" data-f="delivery" value="${esc(t.delivery||'')}" ${ad?'':'disabled title="Só administradores mudam as datas"'}></td>
     <td>${selectHtml('urgency',URG,t.urgency||'media',ad,'u-',t.id)}</td>
     <td>${ad?`<select class="in" data-t="${t.id}" data-f="reviewerUid"><option value="">— sem revisor —</option>${reviewers.map(u=>`<option value="${u.uid}" ${u.uid===t.reviewerUid?'selected':''}>${esc(u.name)}</option>`).join('')}${t.reviewerUid&&!reviewers.some(u=>u.uid===t.reviewerUid)?`<option value="${t.reviewerUid}" selected>${esc(userName(t.reviewerUid))}</option>`:''}</select>`
@@ -873,9 +878,9 @@ function resumoView(){
   const rows=AREAS.flatMap(a=>tasks.filter(t=>t.area===a.id).sort((x,y)=>userName(x.editorUid).localeCompare(userName(y.editorUid))||(x.order-y.order)).map(t=>({...t,areaName:a.name})));
   const su=filmMaterialUid(selFilm());
   return `<div class="toolbar"><h3 class="display">Ficha completa do filme</h3><div class="spacer"></div><span class="badge">✂ Material: <b style="color:var(--text)">${su?esc(userName(su)):'ninguém ainda'}</b></span></div>
-  <div class="card">${rows.length?`<div class="tbl-wrap"><table><thead><tr><th>Área</th><th>Idioma</th><th>Editor</th><th>Revisor</th><th>Status revisão</th><th>Status</th><th>Início</th><th>Entrega</th></tr></thead><tbody>
-  ${rows.map(t=>`<tr class="${t.editorUid===me.uid||t.reviewerUid===me.uid?'mine':''}"><td>${t.areaName}</td><td><span style="display:inline-flex;gap:8px;align-items:center;font-weight:600">${flagImg(t.lang)}${esc(t.lang)}</span></td><td>${esc(userName(t.editorUid))}</td><td>${esc(t.reviewerUid?userName(t.reviewerUid):'—')}</td>
-  <td><span class="in pill r-${t.reviewStatus}" style="display:inline-block;width:auto">${REVIEW[t.reviewStatus]||'—'}</span></td><td><span class="in pill s-${t.status}" style="display:inline-block;width:auto">${STATUS[t.status]||'—'}</span></td><td class="mono">${fmtD(t.start)}</td><td class="mono">${fmtD(t.delivery)}</td></tr>`).join('')}
+  <div class="card">${rows.length?`<div class="tbl-wrap"><table><thead><tr><th>Área</th><th>Idioma / faixa</th><th>Editor</th><th>Revisor</th><th>Status revisão</th><th>Status</th><th>Início</th><th>Correção</th><th>Entrega</th></tr></thead><tbody>
+  ${rows.map(t=>`<tr class="${t.editorUid===me.uid||t.reviewerUid===me.uid?'mine':''}"><td>${t.areaName}</td><td><span style="display:inline-flex;gap:8px;align-items:center;font-weight:600">${areaFlag(t.area,t.lang)}${esc(t.lang)}</span></td><td>${esc(userName(t.editorUid))}</td><td>${esc(t.reviewerUid?userName(t.reviewerUid):'—')}</td>
+  <td><span class="in pill r-${t.reviewStatus}" style="display:inline-block;width:auto">${REVIEW[t.reviewStatus]||'—'}</span></td><td><span class="in pill s-${t.status}" style="display:inline-block;width:auto">${STATUS[t.status]||'—'}</span></td><td class="mono">${fmtD(t.start)}</td><td class="mono">${t.correction?fmtD(t.correction):'—'}</td><td class="mono">${fmtD(t.delivery)}</td></tr>`).join('')}
   </tbody></table></div>`:`<div class="empty"><div class="display">Sem tarefas</div>Nenhum idioma atribuído neste filme.</div>`}</div>`;
 }
 
@@ -895,8 +900,8 @@ function filmLines(fid){
   const fm=films.find(x=>x.id===fid), mu=filmMaterialUid(fm);
   if(fm) out.push({key:'material',cat:'material',uid:mu||'',desc:'Separação do material'+(mu?'':' (ninguém pegou ainda)'),def:num(P.material)});
   [...(allTasks[fid]||[])].sort((a,b)=>(a.area>b.area?1:a.area<b.area?-1:0)||userName(a.editorUid).localeCompare(userName(b.editorUid))||(a.order||0)-(b.order||0)).forEach(t=>{
-    out.push({key:t.id+':e',cat:t.area,uid:t.editorUid||'',desc:t.lang+(t.editorUid?'':' (ninguém pegou ainda)'),def:num(P[t.area])});
-    out.push({key:t.id+':r',cat:'revisao',uid:t.reviewerUid||'',desc:'Revisão · '+t.lang+(t.reviewerUid?'':' (ninguém pegou ainda)'),def:num(P.revisao)});
+    out.push({key:t.id+':e',cat:t.area,area:t.area,uid:t.editorUid||'',desc:t.lang+(t.editorUid?'':' (ninguém pegou ainda)'),def:num(P[t.area])});
+    out.push({key:t.id+':r',cat:'revisao',area:t.area,uid:t.reviewerUid||'',desc:'Revisão · '+t.lang+(t.reviewerUid?'':' (ninguém pegou ainda)'),def:num(P.revisao)});
   });
   return out.map(l=>{ if(isAdminUid(l.uid)) return {...l,def:0,amount:0,custom:false,paid:false,adminUser:true}; const o=saved[l.key]||{}, has=o.amount!=null&&o.amount!==''; return {...l,amount:has?num(o.amount):l.def,custom:has&&num(o.amount)!==l.def,paid:!!o.paid}; });
 }
@@ -1032,7 +1037,7 @@ function finFilmView(){
     ${lines.map(l=>`<tr class="fin-row" style="${l.adminUser?'opacity:.5':''}">
       <td><span style="white-space:nowrap"><i class="cat-dot" style="background:${CATS[l.cat]?.[1]||'#999'}"></i>${CATS[l.cat]?.[0]||l.cat}</span></td>
       <td><b>${l.uid?esc(userName(l.uid)):'<span style="color:var(--ok)">✋ livre</span>'}</b></td>
-      <td>${flagImg(l.desc.replace(/^Revisão · /,''))} ${esc(l.desc)}</td>
+      <td>${l.area==='vocal'?flagImg(l.desc.replace(/^Revisão · /,'')):''} ${esc(l.desc)}</td>
       <td style="text-align:right;white-space:nowrap">${l.adminUser?`<span style="color:var(--muted);font-size:12.5px">sócio · não recebe</span>`:l.custom?`<button class="icon-btn" title="Voltar ao preço padrão (${brl(l.def)})" data-act="finLineReset" data-id="${l.key}">↺</button>`:''}${l.adminUser?'':`<input class="in money" style="width:120px;${l.custom?'border-color:var(--amber)':''}" data-line="${l.key}" data-k="amount" value="${num(l.amount)}">`}</td>
       <td style="text-align:center">${l.adminUser?'—':`<input type="checkbox" data-line="${l.key}" data-k="paid" ${l.paid?'checked':''} style="width:18px;height:18px;accent-color:var(--ok)">`}</td>
       <td><small style="color:var(--dim)">auto</small></td></tr>`).join('')}
@@ -1165,9 +1170,9 @@ const ACT={
   assign(){ assignModal(); },
   claimTask(id){ const t=tasks.find(x=>x.id===id); if(!t||t.editorUid) return; const o=myOpen().ed; if(o.length&&!canManage()){ confirmBox('Termine o seu primeiro',`Você ainda tem ${o.length} idioma(s) que não estão como <b>Concluído</b>: ${openList(o)}.<br><br>Conclua tudo o que é seu para poder pegar mais.`,'Entendi'); return; } run(api.updateTask(selId,id,{editorUid:me.uid,updatedAt:Date.now(),updatedBy:me.uid}),`Você pegou ${t.lang}!`); },
   claimRev(id){ const t=tasks.find(x=>x.id===id); if(!t||t.reviewerUid) return; const o=myOpen().rv; if(o.length&&!canManage()){ confirmBox('Termine suas revisões primeiro',`Você ainda tem ${o.length} revisão(ões) que não estão como <b>Revisado</b>: ${openList(o)}.<br><br>Revise tudo o que é seu para poder pegar mais.`,'Entendi'); return; } run(api.updateTask(selId,id,{reviewerUid:me.uid,updatedAt:Date.now(),updatedBy:me.uid}),`Você vai revisar ${t.lang}!`); },
-  async releaseTask(id){ const t=tasks.find(x=>x.id===id); if(!await confirmBox('Devolver idioma?',`<b>${esc(t.lang)}</b> volta para “Disponíveis” e outra pessoa pode pegar.`,'Devolver')) return; run(api.updateTask(selId,id,{editorUid:'',updatedAt:Date.now(),updatedBy:me.uid})); },
+  async releaseTask(id){ const t=tasks.find(x=>x.id===id); if(!await confirmBox('Devolver?',`<b>${esc(t.lang)}</b> volta para “Disponíveis” e outra pessoa pode pegar.`,'Devolver')) return; run(api.updateTask(selId,id,{editorUid:'',updatedAt:Date.now(),updatedBy:me.uid})); },
   async releaseRev(id){ const t=tasks.find(x=>x.id===id); if(!await confirmBox('Largar revisão?',`A revisão de <b>${esc(t.lang)}</b> fica sem revisor e outro revisor pode pegar.`,'Largar')) return; run(api.updateTask(selId,id,{reviewerUid:'',updatedAt:Date.now(),updatedBy:me.uid})); },
-  async delTask(id){ const t=tasks.find(x=>x.id===id); if(!await confirmBox('Remover idioma?',`Remover <b>${esc(t.lang)}</b> de ${esc(userName(t.editorUid))}?`,'Remover',true)) return; run(api.deleteTask(selId,id)); },
+  async delTask(id){ const t=tasks.find(x=>x.id===id); if(!await confirmBox('Remover?',`Remover <b>${esc(t.lang)}</b> de ${esc(userName(t.editorUid))}?`,'Remover',true)) return; run(api.deleteTask(selId,id)); },
   newUser(){ userModal(null); },
   editUser(id){ userModal(users.find(u=>u.uid===id)); },
   async delUser(id){ const u=users.find(x=>x.uid===id); if(!await confirmBox('Remover funcionário?',`<b>${esc(u.name)}</b> perde o acesso ao site. As tarefas antigas continuam no histórico com o nome dele.`,'Remover',true)) return; run(api.deleteUser(id),'Funcionário removido.'); },
@@ -1230,7 +1235,7 @@ document.addEventListener('change',e=>{
   const t=tasks.find(x=>x.id===el.dataset.t); if(!t) return;
   const f=el.dataset.f, v=el.value.trim();
   const p={[f]:v,updatedAt:Date.now(),updatedBy:me.uid};
-  if(f==='status'){ if(v==='fazendo'&&!t.start) p.start=today(); if(v==='concluido'){ if(!t.start) p.start=today(); if(!t.delivery) p.delivery=today(); } }
+  if(f==='status'){ if(v==='fazendo'&&!t.start) p.start=today(); if(v==='corrigindo'){ if(!t.start) p.start=today(); p.correction=today(); } if(v==='concluido'){ if(!t.start) p.start=today(); if(!t.delivery||t.status==='corrigindo') p.delivery=today(); } }
   run(api.updateTask(selId,t.id,p));
 });
 
@@ -1304,7 +1309,7 @@ function assignModal(){
   let area=tab==='resumo'?'vocal':tab;
   const editorsFor=a=>{ const l=act.filter(u=>(u.roles||[]).includes(a)); return l.length?l:act; };
   const bg=openModal(`
-    <div class="modal-h"><h3 class="display">Atribuir idiomas</h3><button class="icon-btn" data-close>✕</button></div>
+    <div class="modal-h"><h3 class="display" id="as-title">Atribuir ${isLangArea(area)?'idiomas':'faixas'}</h3><button class="icon-btn" data-close>✕</button></div>
     <div class="modal-b">
       <div class="field"><span>Área</span><div class="checks" id="as-area">${AREAS.map(a=>`<span class="check ${a.id===area?'on':''}" data-v="${a.id}">${a.name}</span>`).join('')}</div></div>
       <div class="row2"><label class="field"><span>Editor</span><select class="in" id="as-ed"></select></label>
@@ -1312,21 +1317,22 @@ function assignModal(){
       <div class="row2"><label class="field"><span>Início</span><input type="date" class="in" id="as-start"></label>
         <label class="field"><span>Entrega</span><input type="date" class="in" id="as-del"></label></div>
       <label class="field"><span>Urgência</span><select class="in" id="as-urg">${Object.entries(URG).map(([k,v])=>`<option value="${k}" ${k==='media'?'selected':''}>${v}</option>`).join('')}</select></label>
-      <label class="field"><span>Idiomas — um por linha, do jeito que você quiser (ex.: Inglês 5.1)</span>
-        <textarea class="in" id="as-langs" rows="5" placeholder="Inglês 5.1&#10;Russo 5.1"></textarea></label>
+      <label class="field"><span id="as-lbl"></span>
+        <textarea class="in" id="as-langs" rows="5"></textarea></label>
     </div>
     <div class="modal-f"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="as-save">Atribuir</button></div>`);
   bg.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);
   const fillEd=()=>{ const l=editorsFor(area); bg.querySelector('#as-ed').innerHTML='<option value="">✋ Livre — quem quiser pega</option>'+l.map(u=>`<option value="${u.uid}">${esc(u.name)}</option>`).join(''); };
-  fillEd();
-  bg.querySelector('#as-area').onclick=e=>{ const c=e.target.closest('.check'); if(!c) return; area=c.dataset.v; bg.querySelectorAll('#as-area .check').forEach(x=>x.classList.toggle('on',x===c)); fillEd(); };
+  const fillLbl=()=>{ const L=isLangArea(area); bg.querySelector('#as-title').textContent=L?'Atribuir idiomas':'Atribuir faixas'; bg.querySelector('#as-lbl').textContent=L?'Idiomas — um por linha, do jeito que você quiser (ex.: Inglês 5.1)':'Faixas — uma por linha (ex.: Trilha sonora, Efeitos)'; bg.querySelector('#as-langs').placeholder=L?'Inglês 5.1\nRusso 5.1':(area==='musica'?'Trilha sonora':'Efeitos'); };
+  fillEd(); fillLbl();
+  bg.querySelector('#as-area').onclick=e=>{ const c=e.target.closest('.check'); if(!c) return; area=c.dataset.v; bg.querySelectorAll('#as-area .check').forEach(x=>x.classList.toggle('on',x===c)); fillEd(); fillLbl(); };
   bg.querySelector('#as-save').onclick=async()=>{
     const names=bg.querySelector('#as-langs').value.split(/\n|,/).map(x=>x.trim()).filter(Boolean);
     const editorUid=bg.querySelector('#as-ed').value;
-    if(!names.length){ toast('Digite pelo menos um idioma.',true); return; }
+    if(!names.length){ toast(isLangArea(area)?'Digite pelo menos um idioma.':'Digite pelo menos uma faixa.',true); return; }
     const base=Date.now(), start=bg.querySelector('#as-start').value, delivery=bg.querySelector('#as-del').value;
     const list=names.map((lang,i)=>({area,editorUid,lang,reviewerUid:bg.querySelector('#as-rv').value,urgency:bg.querySelector('#as-urg').value,status:'pendente',reviewStatus:'pendente',start,delivery,order:base+i,createdAt:base}));
-    await run(api.addTasks(selId,list),editorUid?`${list.length} idioma(s) atribuído(s) a ${userName(editorUid)}.`:`${list.length} idioma(s) liberado(s) para a equipe pegar.`);
+    await run(api.addTasks(selId,list),editorUid?`${list.length} ${unitW(area,list.length)} para ${userName(editorUid)}.`:`${list.length} ${unitW(area,list.length)} liberado(s) para a equipe pegar.`);
     tab=area; closeModal(); render();
   };
 }
