@@ -360,7 +360,7 @@ const FLAG_ALIAS = {
   espanhol:'es',spanish:'es',castelhano:'es',espanol:'es','espanhol latam':'mx','espanhol latino':'mx',latino:'mx',mexicano:'mx',
   frances:'fr',french:'fr',francais:'fr',alemao:'de',german:'de',deutsch:'de',italiano:'it',italian:'it',
   russo:'ru',russian:'ru',ucraniano:'ua',ukrainian:'ua',georgiano:'ge',georgian:'ge',uzbeque:'uz',uzbek:'uz',cazaque:'kz',kazakh:'kz',
-  hindi:'in',tamil:'in',tamul:'in',telugu:'in',malaiala:'in',malayalam:'in',kannada:'in',canares:'in','kannada/canares':'in',bengali:'bd',bangla:'bd',
+  hindi:'in',tamil:'in',tamul:'in',telugu:'in',malaiala:'in',malayalam:'in',mayalam:'in',malayalan:'in',malaialam:'in',maiala:'in',odia:'in',oriya:'in',assames:'in',kannada:'in',canares:'in','kannada/canares':'in',bengali:'bd',bangla:'bd',
   hungaro:'hu',hungarian:'hu',japones:'jp',japanese:'jp',coreano:'kr',korean:'kr',chines:'cn',chinese:'cn',mandarim:'cn',mandarin:'cn',cantones:'hk',
   polones:'pl',polish:'pl',tailandes:'th',thai:'th',tcheco:'cz',czech:'cz',turco:'tr',turkish:'tr',arabe:'sa',arabic:'sa',
   indonesio:'id',indonesian:'id',vietnamita:'vn',vietnamese:'vn',holandes:'nl',dutch:'nl',romeno:'ro',romanian:'ro',grego:'gr',greek:'gr',
@@ -375,7 +375,11 @@ function flagCode(lang){
   const f=LANGS.find(l=>_nl(l[0])===n); if(f) return f[1];
   const w=n.split(' ')[0]; if(FLAG_ALIAS[w]) return FLAG_ALIAS[w];
   const g=LANGS.find(l=>_nl(l[0]).split(' ')[0]===w); if(g) return g[1];
-  const k=Object.keys(FLAG_ALIAS).find(a=>a.length>=4&&(n.startsWith(a)||a.startsWith(n)&&n.length>=4)); return k?FLAG_ALIAS[k]:null;
+  const k=Object.keys(FLAG_ALIAS).find(a=>a.length>=4&&(n.startsWith(a)||a.startsWith(n)&&n.length>=4)); if(k) return FLAG_ALIAS[k];
+  // erro de digitação: aceita até 1 letra errada (2 em nomes longos)
+  const lev=(a,b)=>{ const d=Array.from({length:a.length+1},(_,i)=>[i]); for(let j=1;j<=b.length;j++) d[0][j]=j; for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[a.length][b.length]; };
+  if(w.length>=5){ let best=null,bd=9; for(const a of Object.keys(FLAG_ALIAS)){ if(a.length<5||a.includes(' ')) continue; const dd=lev(w,a); if(dd<bd){bd=dd;best=a;} } if(best&&bd<=(w.length>=8?2:1)) return FLAG_ALIAS[best]; }
+  return null;
 }
 function flagImg(lang){ const c=flagCode(lang); return c?`<img class="flag" src="https://flagcdn.com/w40/${c}.png" alt="" onerror="this.remove()">`:''; }
 const langChip = l => `<span class="chip">${flagImg(l)}${esc(l)}</span>`;
