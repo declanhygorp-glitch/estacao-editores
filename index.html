@@ -540,6 +540,7 @@ const canManage = () => isAdmin() || has('gerente');
 const canMaterial = () => canManage() || has('material');
 const userName = uid => (users.find(u=>u.uid===uid)||{}).name || '—';
 const activeFilm = () => films.find(f=>f.status==='ativo');
+const copyFilms = () => films.filter(f=>f.status==='copy').sort((a,b)=>(a.copyAt||0)-(b.copyAt||0));
 const queue = () => films.filter(f=>f.status==='fila').sort((a,b)=>(a.order||0)-(b.order||0));
 const history = () => films.filter(f=>f.status==='concluido').sort((a,b)=>(b.completedAt||0)-(a.completedAt||0));
 const selFilm = () => films.find(f=>f.id===selId);
@@ -697,6 +698,10 @@ function sidebar(){
       <div class="k"><i></i>EDITANDO AGORA</div>
       <div class="t display">${esc(a.title)}</div></div>`
     :`<div class="empty-side">Nenhum filme sendo editado agora.</div>`}
+  ${copyFilms().length?`<div class="label" style="padding:8px 4px 0;color:var(--amber)">🛡 Em teste de copy</div>
+  ${copyFilms().map(f=>`<div class="q-item ${selId===f.id&&view==='prod'?'sel':''}" style="border-color:rgba(245,158,11,.45);background:linear-gradient(90deg,var(--amberSoft),transparent 70%)" data-act="selFilm" data-id="${f.id}">
+      <div class="q-num mono" style="color:var(--amber);border-color:rgba(245,158,11,.5)">©</div>
+      <div style="min-width:0"><div class="q-k" style="color:var(--amber)">TESTE DE COPY</div><div class="q-t">🎬 ${esc(f.title)}</div></div></div>`).join('')}`:''}
   <div class="label" style="padding:8px 4px 0">↓ Próximos filmes</div>
   ${q.length?q.map((f,i)=>`
     <div class="q-item ${i===0?'next':''} ${selId===f.id&&view==='prod'?'sel':''}" data-act="selFilm" data-id="${f.id}">
@@ -726,7 +731,7 @@ function prodView(){
   const tabs=AREAS.map(a=>{ const s=areaStats(tasks.filter(t=>t.area===a.id)); return `<button class="tab ${tab===a.id?'on':''}" data-act="tab" data-id="${a.id}"><span class="dot ${s.cls}"></span><span class="display">${a.name}</span><small>${s.label}${(()=>{const n=tasks.filter(t=>t.area===a.id&&!t.editorUid&&!t.hold).length, h=ad?tasks.filter(t=>t.area===a.id&&isHold(t)).length:0;return (n?` · <b style="color:var(--ok)">${n} livre${n>1?'s':''}</b>`:'')+(h?` · <b style="color:#a78bfa">${h} em espera</b>`:'')})()}</small></button>`; }).join('')
     +(()=>{ const m=f.material||{}, n=AREAS.filter(a=>m[a.id]).length, su=filmMaterialUid(f); return `<button class="tab ${tab==='material'?'on':''}" data-act="tab" data-id="material"><span class="dot ${n===3?'ok':su?'doing':''}"></span><span class="display">Material</span><small>${n===3?'Liberado':n+'/3 liberado'}${su?'':' · <b style="color:var(--ok)">livre</b>'}</small></button>`; })()
     +`<button class="tab ${tab==='resumo'?'on':''}" data-act="tab" data-id="resumo"><span class="dot ${all.cls}"></span><span class="display">Resumo</span><small>${all.total} idiomas</small></button>`;
-  const statusTxt=f.status==='ativo'?'Editando agora':f.status==='fila'?`Na fila · posição ${queue().findIndex(x=>x.id===f.id)+2}`:'Concluído';
+  const statusTxt=f.status==='ativo'?'Editando agora':f.status==='copy'?'Em teste de copy':f.status==='fila'?`Na fila · posição ${queue().findIndex(x=>x.id===f.id)+2}`:'Concluído';
   const mat=f.material||{};
   const sepUid=filmMaterialUid(f);
   const matBadges=(sepUid?`<span class="badge">✂ Separador: <b style="color:var(--text)">${esc(userName(sepUid))}</b></span>`:'')+AREAS.map(a=>`<span class="badge ${mat[a.id]?'on':''} ${canMaterial()&&f.status!=='concluido'?'click':''}" ${canMaterial()&&f.status!=='concluido'?`data-act="toggleMat" data-id="${a.id}" title="Clique para mudar"`:''}>${mat[a.id]?'✓':'○'} Material ${a.name} ${mat[a.id]?'liberado':'não liberado'}</span>`).join('');
@@ -734,7 +739,9 @@ function prodView(){
   if(ad){
     actions.push(`<button class="btn sm" data-act="editFilm">Editar filme</button>`);
     if(f.status==='fila') actions.push(`<button class="btn sm primary" data-act="startFilm">Começar agora</button>`);
-    if(f.status==='ativo') actions.push(`<button class="btn sm primary" data-act="concludeFilm">Concluir filme</button>`);
+    if(f.status==='ativo') actions.push(`<button class="btn sm" style="border-color:var(--amber);color:var(--amber)" data-act="copyFilm">🛡 Teste de copy</button>`);
+    if(f.status==='copy') actions.push(`<button class="btn sm" data-act="startFilm">Voltar a editar</button>`);
+    if(f.status==='ativo'||f.status==='copy') actions.push(`<button class="btn sm primary" data-act="concludeFilm">Concluir filme</button>`);
     if(f.status==='concluido') actions.push(`<button class="btn sm" data-act="reopenFilm">Reabrir</button>`);
     actions.push(`<button class="btn sm danger" data-act="deleteFilm">Excluir</button>`);
   } else if(has('material') && f.status!=='concluido') actions.push(`<button class="btn sm" data-act="editLinks">Editar links</button>`);
@@ -1023,7 +1030,7 @@ function finFilmView(){
   const noPrices=!Object.values(D).some(v=>num(v));
   const pend=[...lines,...extras].filter(x=>!x.paid&&x.amount).length;
   return `<div class="toolbar-fin">
-    <label class="field" style="margin:0;min-width:280px"><span>Filme</span><select class="in" data-finsel="film">${all.map(x=>`<option value="${x.id}" ${x.id===f.id?'selected':''}>${esc(x.title)} ${x.status==='concluido'?'(concluído)':x.status==='ativo'?'(editando)':'(na fila)'}</option>`).join('')}</select></label>
+    <label class="field" style="margin:0;min-width:280px"><span>Filme</span><select class="in" data-finsel="film">${all.map(x=>`<option value="${x.id}" ${x.id===f.id?'selected':''}>${esc(x.title)} ${x.status==='concluido'?'(concluído)':x.status==='copy'?'(teste de copy)':x.status==='ativo'?'(editando)':'(na fila)'}</option>`).join('')}</select></label>
     <label class="field" style="margin:0"><span>Mês em que entra no financeiro</span><input type="month" class="in" data-finsel="filmMonth" value="${filmMonth(f)}"></label>
     <label class="field" style="margin:0"><span>Orçamento total (opcional)</span><input class="in money" style="width:170px" data-finsel="budget" placeholder="automático" value="${d.budget?num(d.budget):''}"></label>
   </div>
@@ -1161,12 +1168,20 @@ const ACT={
   toggleMat(area){ const f=selFilm(); const m={...(f.material||{})}; m[area]=!m[area]; run(api.updateFilm(f.id,{material:m,updatedAt:Date.now()})); },
   async startFilm(){
     const f=selFilm(), a=activeFilm();
-    if(a && !await confirmBox('Começar este filme agora?',`<b>${esc(a.title)}</b> vai voltar para o topo da fila e <b>${esc(f.title)}</b> passa a ser o filme em edição.`,'Começar agora')) return;
+    if(a && a.id!==f.id && !await confirmBox(f.status==='copy'?'Voltar a editar este filme?':'Começar este filme agora?',`<b>${esc(a.title)}</b> vai voltar para o topo da fila e <b>${esc(f.title)}</b> passa a ser o filme em edição.`,'Começar agora')) return;
     if(a){ const min=Math.min(0,...queue().map(x=>x.order||0)); await run(api.updateFilm(a.id,{status:'fila',order:min-1})); }
     await run(api.updateFilm(f.id,{status:'ativo',startedAt:f.startedAt||Date.now()}),'Filme em edição!');
   },
+  async copyFilm(){
+    const f=selFilm(), next=queue()[0];
+    const txt=`<p><b>${esc(f.title)}</b> sai de “Editando agora” e fica em <b style="color:var(--amber)">Teste de copy</b> na barra lateral, até você concluir.</p>${next?`<p>O próximo da fila, <b>${esc(next.title)}</b>, já passa a ser o filme em edição.</p>`:'<p>A fila está vazia, então nenhum filme novo entra em edição.</p>'}`;
+    if(!await confirmBox('Mandar para teste de copy?',txt,'🛡 Teste de copy')) return;
+    await run(api.updateFilm(f.id,{status:'copy',copyAt:Date.now()}));
+    if(next){ await run(api.updateFilm(next.id,{status:'ativo',startedAt:next.startedAt||Date.now()})); }
+    toast(`${f.title} está em teste de copy.`); render();
+  },
   async concludeFilm(){
-    const f=selFilm(), pend=tasks.filter(t=>t.status!=='concluido').length, next=queue()[0];
+    const f=selFilm(), pend=tasks.filter(t=>t.status!=='concluido').length, next=f.status==='ativo'?queue()[0]:null;
     const txt=`${pend?`<p style="color:var(--amber)">Atenção: ainda há <b>${pend}</b> idioma(s) que não estão como Concluído.</p>`:''}<p><b>${esc(f.title)}</b> vai para o Histórico de filmes concluídos.</p>${next?`<p>O próximo da fila, <b>${esc(next.title)}</b>, passa a ser o filme em edição.</p>`:''}`;
     if(!await confirmBox('Concluir filme?',txt,'Concluir filme')) return;
     await run(api.updateFilm(f.id,{status:'concluido',completedAt:Date.now()}));
