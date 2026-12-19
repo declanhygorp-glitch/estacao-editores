@@ -251,6 +251,47 @@ td .in{padding:7px 10px;font-size:13px}
 .kpi.good .v{color:var(--ok)}.kpi.bad .v{color:var(--accent)}
 .kpi .meter{height:6px;border-radius:9px;background:var(--panel3);margin-top:10px;overflow:hidden}
 .kpi .meter i{display:block;height:100%;background:var(--accent)}
+.pay-summary{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.pay-big{flex:1;min-width:180px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.pay-big .v{font-size:26px;font-weight:800;margin:4px 0 2px}
+.pay-big small{color:var(--muted);font-size:12px}
+.pay-big.ok{border-color:rgba(34,197,94,.45);background:linear-gradient(135deg,rgba(34,197,94,.12),var(--panel) 70%)}.pay-big.ok .v{color:var(--ok)}
+.pay-big.bad{border-color:rgba(225,29,46,.45);background:linear-gradient(135deg,rgba(225,29,46,.12),var(--panel) 70%)}.pay-big.bad .v{color:#ff5a67}
+.pay-bar{height:8px;border-radius:9px;background:var(--panel3);overflow:hidden;margin:6px 0 4px}.pay-bar i{display:block;height:100%;background:var(--ok)}
+.pay-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px}
+.seg button{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:8px;cursor:pointer}
+.seg button.on{background:var(--panel3);color:var(--text);box-shadow:0 0 0 1px var(--line2)}
+.pay-card{background:var(--panel);border:1px solid var(--line);border-left:4px solid #ff5a67;border-radius:14px;margin-bottom:10px;overflow:hidden}
+.pay-card.done{border-left-color:var(--ok)}
+.pay-head{display:flex;align-items:center;gap:14px;padding:13px 16px;cursor:pointer}
+.pay-head:hover{background:var(--panel2)}
+.pay-name{font-weight:700;font-size:15px}.pay-sub{color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
+.pay-nums{margin-left:auto;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.pay-tot{font-weight:800;font-size:16px}
+.pay-chev{color:var(--dim);font-size:11px;width:14px}
+.tag{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.tag.ok{background:rgba(34,197,94,.15);color:var(--ok)}.tag.bad{background:rgba(225,29,46,.15);color:#ff6b77}.tag.warn{background:rgba(245,158,11,.15);color:var(--amber)}
+.btn.ok-btn{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.55);color:var(--ok)}.btn.ok-btn:hover{background:rgba(34,197,94,.25)}
+.pay-body{border-top:1px solid var(--line);padding:6px 10px 8px}
+.pay-line{display:flex;align-items:center;gap:12px;padding:8px 8px;border-radius:9px}
+.pay-line+.pay-line{border-top:1px dashed var(--line)}
+.pay-line.is-paid .pay-what{opacity:.6}
+.pay-what{flex:1;display:flex;align-items:center;gap:8px;min-width:0;font-size:13.5px;flex-wrap:wrap}
+.pay-kind{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);min-width:62px}
+.pay-who{color:var(--muted);font-size:12.5px}
+.pay-amt{width:105px !important;text-align:right}
+.paybtn{min-width:128px;border-radius:9px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid rgba(225,29,46,.6);background:rgba(225,29,46,.08);color:#ff6b77;transition:.15s}
+.paybtn:hover{background:rgba(225,29,46,.18)}
+.paybtn.on{border-color:rgba(34,197,94,.6);background:rgba(34,197,94,.16);color:var(--ok)}
+.paybtn.on:hover{background:rgba(34,197,94,.26)}
+.pay-langs{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:10px}
+.pay-langs .pay-card{margin:0}
+.pay-lhead{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:15px}
+.pay-card.lang .pay-line{margin:0 8px}
+.pay-empty{color:var(--dim);font-size:13px;padding:22px;text-align:center;background:var(--panel);border:1px dashed var(--line);border-radius:14px}
+.pay-note{color:var(--muted);font-size:12.5px;margin:10px 2px 0}
+@media (max-width:700px){.pay-langs{grid-template-columns:1fr}.pay-head{flex-wrap:wrap}.paybtn{min-width:0}}
 .fin-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-bottom:16px}
 .chart-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
 .chart-card h4{margin:0 0 12px;font-size:16px}
@@ -1066,27 +1107,87 @@ function finFilmView(){
         <div style="margin-top:10px">${Object.entries(PRICE_AREAS).map(([k,v])=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="flex:1;font-size:13px">${v}</span><input class="in money" style="width:120px" data-fprice="${k}" value="${FP[k]!=null&&FP[k]!==''?num(FP[k]):''}" placeholder="${num(D[k])||'0'} (padrão)"></div>`).join('')}</div></details>
     </div>
   </div>
-  <div class="toolbar"><h3 class="display">Pagamentos do filme <span style="color:var(--accent)">${esc(f.title)}</span></h3><div class="spacer"></div>
-    ${pend?`<button class="btn" data-act="finPayAll">✓ Marcar tudo como pago</button>`:''}
-    <button class="btn primary" data-act="finAdd">+ Extra / bônus</button></div>
-  <div class="card"><div class="tbl-wrap"><table style="min-width:820px"><thead><tr><th>Área</th><th>Pessoa</th><th>O quê</th><th style="text-align:right">Valor</th><th style="text-align:center">Pago</th><th></th></tr></thead><tbody>
-    ${lines.map(l=>`<tr class="fin-row" style="${l.adminUser?'opacity:.5':''}">
-      <td><span style="white-space:nowrap"><i class="cat-dot" style="background:${CATS[l.cat]?.[1]||'#999'}"></i>${CATS[l.cat]?.[0]||l.cat}</span></td>
-      <td><b>${l.uid?esc(userName(l.uid)):'<span style="color:var(--ok)">✋ livre</span>'}</b></td>
-      <td>${l.area==='vocal'?flagImg(l.desc.replace(/^Revisão · /,'')):''} ${esc(l.desc)}</td>
-      <td style="text-align:right;white-space:nowrap">${l.adminUser?`<span style="color:var(--muted);font-size:12.5px">sócio · não recebe</span>`:l.custom?`<button class="icon-btn" title="Voltar ao preço padrão (${brl(l.def)})" data-act="finLineReset" data-id="${l.key}">↺</button>`:''}${l.adminUser?'':`<input class="in money" style="width:120px;${l.custom?'border-color:var(--amber)':''}" data-line="${l.key}" data-k="amount" value="${num(l.amount)}">`}</td>
-      <td style="text-align:center">${l.adminUser?'—':`<input type="checkbox" data-line="${l.key}" data-k="paid" ${l.paid?'checked':''} style="width:18px;height:18px;accent-color:var(--ok)">`}</td>
-      <td><small style="color:var(--dim)">auto</small></td></tr>`).join('')}
+  ${payBoard(f,t,lines,extras,people)}`;
+}
+// ---------- pagamentos: por pessoa / por idioma ----------
+let payMode='pessoa', payFilter='todos'; const payOpen=new Set();
+function payItems(lines,extras){
+  const L=lines.filter(l=>!l.adminUser&&l.uid).map(l=>{ const tid=l.key.includes(':')?l.key.split(':')[0]:''; const lang=l.desc.replace(/^Revisão · /,''); return {...l,tid,lang,kind:l.cat==='revisao'?'Revisão':(CATS[l.cat]?.[0]||l.cat),extra:false}; });
+  const X=extras.filter(i=>!i.adminUser&&(i.amount||i.uid)).map(i=>({key:'x:'+i.id,id:i.id,cat:i.cat,uid:i.uid||'',amount:num(i.amount),paid:!!i.paid,desc:i.desc||'Extra / bônus',lang:'',tid:'',kind:'Extra',extra:true}));
+  return [...L,...X];
+}
+function payPill(x){
+  return `<button class="paybtn ${x.paid?'on':''}" data-act="payToggle" data-id="${x.key}" title="Clique para marcar como ${x.paid?'NÃO pago':'pago'}">${x.paid?'✓ Pago':'○ Falta pagar'}</button>`;
+}
+function payAmt(x){
+  return x.extra?`<input class="in money pay-amt" data-fin="${x.id}" data-k="amount" value="${x.amount?num(x.amount):''}" placeholder="0,00">`
+    :`<span style="display:inline-flex;align-items:center;gap:4px">${x.custom?`<button class="icon-btn" title="Voltar ao preço padrão (${brl(x.def)})" data-act="finLineReset" data-id="${x.key}">↺</button>`:''}<input class="in money pay-amt" style="${x.custom?'border-color:var(--amber)':''}" data-line="${x.key}" data-k="amount" value="${num(x.amount)}"></span>`;
+}
+function payLine(x,showWho){
+  return `<div class="pay-line ${x.paid?'is-paid':''}">
+    <span class="pay-what"><i class="cat-dot" style="background:${CATS[x.cat]?.[1]||'#999'}"></i><span class="pay-kind">${x.kind}</span>
+      ${x.lang?`${x.cat==='vocal'||x.cat==='revisao'?flagImg(x.lang):''}<b>${esc(x.lang)}</b>`:`<b>${esc(x.desc)}</b>`}
+      ${showWho?`<span class="pay-who">→ ${esc(userName(x.uid))}</span>`:''}</span>
+    ${payAmt(x)}${payPill(x)}</div>`;
+}
+function payBoard(f,t,lines,extras,people){
+  const items=payItems(lines,extras), total=items.reduce((a,x)=>a+x.amount,0), paid=items.filter(x=>x.paid).reduce((a,x)=>a+x.amount,0), falta=total-paid;
+  const nFalta=items.filter(x=>!x.paid&&x.amount).length, nPago=items.filter(x=>x.paid).length;
+  const livres=lines.filter(l=>!l.uid&&!l.adminUser), livreV=livres.reduce((a,l)=>a+l.amount,0);
+  const pct=total?Math.round(paid/total*100):0;
+  const pass=x=>payFilter==='todos'||(payFilter==='falta'?!x.paid:x.paid);
+  let body='';
+  if(payMode==='pessoa'){
+    const per={}; items.forEach(x=>{ (per[x.uid||'_']=per[x.uid||'_']||[]).push(x); });
+    const ks=Object.keys(per).map(k=>{ const L=per[k], tot=L.reduce((a,x)=>a+x.amount,0), pg=L.filter(x=>x.paid).reduce((a,x)=>a+x.amount,0); return {k,L,tot,pg,fal:tot-pg}; })
+      .filter(g=>payFilter==='todos'||(payFilter==='falta'?g.fal>0:g.pg>0))
+      .sort((a,b)=>(b.fal>0)-(a.fal>0)||b.fal-a.fal||userName(a.k).localeCompare(userName(b.k)));
+    body=ks.length?ks.map(g=>{ const done=g.fal<=0&&g.tot>0, open=payOpen.has(g.k), nm=g.k==='_'?'Sem pessoa':userName(g.k);
+      return `<div class="pay-card ${done?'done':''}">
+        <div class="pay-head" data-act="payOpen" data-id="${g.k}">
+          <div class="avatar" style="${done?'background:rgba(34,197,94,.15);color:var(--ok);border-color:rgba(34,197,94,.5)':''}">${done?'✓':esc((nm||'?')[0].toUpperCase())}</div>
+          <div style="min-width:0"><div class="pay-name">${esc(nm)}</div><div class="pay-sub">${g.L.length} ${g.L.length===1?'item':'itens'} · ${g.L.filter(x=>x.lang).map(x=>esc(x.lang)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,6).join(', ')}${g.L.length>6?'…':''}</div></div>
+          <div class="pay-nums"><div class="pay-tot mono">${brl(g.tot)}</div>${done?'<span class="tag ok">✓ Tudo pago</span>':g.pg>0?`<span class="tag warn">Falta ${brl(g.fal)}</span>`:`<span class="tag bad">Falta ${brl(g.fal)}</span>`}</div>
+          ${g.k!=='_'?(done?`<button class="btn sm" data-act="payPerson" data-id="${g.k}">Desmarcar</button>`:`<button class="btn sm ok-btn" data-act="payPerson" data-id="${g.k}">✓ Paguei ${brl(g.fal)}</button>`):''}
+          <span class="pay-chev">${open?'▲':'▼'}</span>
+        </div>
+        ${open?`<div class="pay-body">${g.L.filter(pass).map(x=>payLine(x,false)).join('')||'<div class="pay-empty">Nada aqui com esse filtro.</div>'}</div>`:''}
+      </div>`; }).join(''):'<div class="pay-empty">Ninguém aqui com esse filtro.</div>';
+  } else {
+    const byT={}, order=[]; items.forEach(x=>{ const k=x.tid||(x.extra?'_extra':'_mat'); if(!byT[k]){byT[k]=[];order.push(k);} byT[k].push(x); });
+    const grp=order.map(k=>{ const L=byT[k]; const head=k==='_extra'?'Extras e bônus':k==='_mat'?'Material / separação':L[0].lang; const tot=L.reduce((a,x)=>a+x.amount,0), pg=L.filter(x=>x.paid).reduce((a,x)=>a+x.amount,0); return {k,L,head,tot,pg,fal:tot-pg,flag:!k.startsWith('_')&&L.some(x=>x.cat==='vocal'||x.cat==='revisao')}; })
+      .filter(g=>payFilter==='todos'||(payFilter==='falta'?g.fal>0:g.pg>0))
+      .sort((a,b)=>(a.k.startsWith('_'))-(b.k.startsWith('_'))||a.head.localeCompare(b.head));
+    body=grp.length?`<div class="pay-langs">${grp.map(g=>{ const done=g.fal<=0&&g.tot>0; return `<div class="pay-card lang ${done?'done':''}">
+        <div class="pay-lhead">${g.flag?flagImg(g.head):''}<b>${esc(g.head)}</b><span style="margin-left:auto">${done?'<span class="tag ok">✓ Pago</span>':`<span class="tag ${g.pg?'warn':'bad'}">Falta ${brl(g.fal)}</span>`}</span></div>
+        ${g.L.filter(pass).map(x=>`<div class="pay-line ${x.paid?'is-paid':''}"><span class="pay-what"><i class="cat-dot" style="background:${CATS[x.cat]?.[1]||'#999'}"></i><span class="pay-kind">${x.kind}</span><b>${esc(userName(x.uid))}</b>${x.extra?`<small style="color:var(--dim)">${esc(x.desc)}</small>`:''}</span>${payAmt(x)}${payPill(x)}</div>`).join('')}
+      </div>`; }).join('')}</div>`:'<div class="pay-empty">Nada aqui com esse filtro.</div>';
+  }
+  const extraEdit=extras.length?`<div class="card" style="margin-top:16px"><div style="padding:14px 18px 0" class="label">Editar extras e bônus</div><div class="tbl-wrap"><table style="min-width:720px"><thead><tr><th>Área</th><th>Pessoa</th><th>Descrição</th><th style="text-align:right">Valor</th><th></th></tr></thead><tbody>
     ${extras.map(i=>`<tr class="fin-row">
       <td><select class="in" data-fin="${i.id}" data-k="cat">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${k===i.cat?'selected':''}>${v[0]}</option>`).join('')}</select></td>
       <td><select class="in" data-fin="${i.id}" data-k="uid"><option value="">—</option>${people.map(u=>`<option value="${u.uid}" ${u.uid===i.uid?'selected':''}>${esc(u.name)}</option>`).join('')}</select></td>
       <td><input class="in" data-fin="${i.id}" data-k="desc" value="${esc(i.desc||'')}" placeholder="ex.: bônus por entregar no prazo"></td>
       <td style="text-align:right">${i.adminUser?`<span style="color:var(--muted);font-size:12.5px">sócio · não recebe</span>`:`<input class="in money" style="width:120px" data-fin="${i.id}" data-k="amount" value="${i.amount?num(i.amount):''}" placeholder="0,00">`}</td>
-      <td style="text-align:center"><input type="checkbox" data-fin="${i.id}" data-k="paid" ${i.paid?'checked':''} style="width:18px;height:18px;accent-color:var(--ok)"></td>
       <td><button class="icon-btn del" data-act="finDel" data-id="${i.id}">✕</button></td></tr>`).join('')}
-    ${!lines.length&&!extras.length?`<tr><td colspan="6"><div class="empty" style="padding:30px">Nada ainda. Quando você atribuir idiomas na Produção (editor e revisor), eles aparecem aqui sozinhos.</div></td></tr>`:''}
-    ${lines.length||extras.length?`<tr><td colspan="3" style="text-align:right;font-weight:700">TOTAL</td><td class="money" style="font-weight:700;color:var(--accent)">${brl(t.actual)}</td><td colspan="2" style="font-size:12px;color:var(--muted)">pago ${brl(t.paid)}</td></tr>`:''}
-  </tbody></table></div><div class="foot-note">Administradores / sócios não recebem por filme: as linhas deles ficam apagadas e valem R$ 0. As linhas “auto” vêm da Produção. Para mudar o valor de alguém, digite e clique fora (fica amarelo; ↺ volta ao padrão). Bônus e gastos extras: “+ Extra / bônus”.</div></div>`;
+  </tbody></table></div></div>`:'';
+  return `<div class="toolbar" style="flex-wrap:wrap;gap:10px"><h3 class="display">Pagamentos do filme <span style="color:var(--accent)">${esc(f.title)}</span></h3><div class="spacer"></div>
+    <button class="btn primary" data-act="finAdd">+ Extra / bônus</button></div>
+  <div class="pay-summary">
+    <div class="pay-big ok"><div class="label">Já paguei</div><div class="v mono">${brl(paid)}</div><small>${nPago} ${nPago===1?'item':'itens'}</small></div>
+    <div class="pay-big bad"><div class="label">Falta pagar</div><div class="v mono">${brl(falta)}</div><small>${nFalta} ${nFalta===1?'item':'itens'}</small></div>
+    <div class="pay-big"><div class="label">Total a pagar</div><div class="v mono">${brl(total)}</div><div class="pay-bar"><i style="width:${pct}%"></i></div><small>${pct}% pago</small></div>
+    ${falta>0?`<button class="btn ok-btn" style="align-self:center" data-act="finPayAll">✓ Marcar tudo como pago</button>`:''}
+  </div>
+  <div class="pay-tools">
+    <div class="seg"><button class="${payMode==='pessoa'?'on':''}" data-act="payMode" data-id="pessoa">👤 Por pessoa</button><button class="${payMode==='idioma'?'on':''}" data-act="payMode" data-id="idioma">🌐 Por idioma</button></div>
+    <div class="seg"><button class="${payFilter==='todos'?'on':''}" data-act="payFilter" data-id="todos">Todos</button><button class="${payFilter==='falta'?'on':''}" data-act="payFilter" data-id="falta">○ Falta pagar (${nFalta})</button><button class="${payFilter==='pago'?'on':''}" data-act="payFilter" data-id="pago">✓ Pagos (${nPago})</button></div>
+    ${payMode==='pessoa'?`<button class="btn sm" data-act="payOpenAll">${payOpen.size?'Fechar todos':'Abrir todos'}</button>`:''}
+  </div>
+  ${body}
+  ${livres.length?`<div class="pay-note">✋ <b>${livres.length}</b> ${livres.length===1?'trabalho ainda sem ninguém':'trabalhos ainda sem ninguém'} (≈ ${brl(livreV)}). Aparecem aqui quando alguém pegar.</div>`:''}
+  <div class="pay-note">Administradores / sócios não recebem por filme e não aparecem aqui. Clique no botão <b>Pago / Falta pagar</b> para trocar. Para mudar um valor, digite e clique fora (fica amarelo; ↺ volta ao padrão).</div>
+  ${extraEdit}`;
 }
 function finMonthView(){
   const m=finMonth, mt=monthTotals(m);
@@ -1226,6 +1327,17 @@ const ACT={
   finPrevMonth(){ finMonth=addMonths(finMonth,-1); render(); },
   finNextMonth(){ finMonth=addMonths(finMonth,1); render(); },
   finPickMonth(id){ finMonth=id; render(); },
+  payMode(id){ payMode=id; render(); },
+  payFilter(id){ payFilter=id; render(); },
+  payOpen(id){ payOpen.has(id)?payOpen.delete(id):payOpen.add(id); render(); },
+  payOpenAll(){ if(payOpen.size) payOpen.clear(); else { filmLines(finFilm).forEach(l=>payOpen.add(l.uid||'_')); filmExtras(finFilm).forEach(i=>payOpen.add(i.uid||'_')); } render(); },
+  payToggle(key){ const d=finDoc(finFilm);
+    if(key.startsWith('x:')){ const id=key.slice(2); saveFin(finFilm,{...d,items:(d.items||[]).map(i=>i.id===id?{...i,paid:!i.paid}:i)}); return; }
+    const L={...(d.lines||{})}, cur=filmLines(finFilm).find(l=>l.key===key); L[key]={...(L[key]||{}),paid:!(cur&&cur.paid)}; saveFin(finFilm,{...d,lines:L}); },
+  payPerson(uid){ const d=finDoc(finFilm), mine=payItems(filmLines(finFilm),filmExtras(finFilm)).filter(x=>x.uid===uid), to=mine.some(x=>!x.paid);
+    const L={...(d.lines||{})}; mine.filter(x=>!x.extra).forEach(x=>L[x.key]={...(L[x.key]||{}),paid:to});
+    const ids=new Set(mine.filter(x=>x.extra).map(x=>x.id));
+    saveFin(finFilm,{...d,lines:L,items:(d.items||[]).map(i=>ids.has(i.id)?{...i,paid:to}:i)}); toast(to?`${userName(uid)}: tudo marcado como pago.`:`${userName(uid)}: voltou para falta pagar.`); },
   finOpenFilm(id){ finFilm=id; finTab='film'; render(); },
   finAdd(){ const d=finDoc(finFilm); saveFin(finFilm,{...d,items:[...(d.items||[]),{id:uidGen(),cat:'gerente',uid:'',desc:'',amount:0,paid:false}]}); },
   async finDel(id){ if(!await confirmBox('Remover extra?','Essa linha será apagada.','Remover',true)) return; const d=finDoc(finFilm); saveFin(finFilm,{...d,items:(d.items||[]).filter(i=>i.id!==id)}); },
