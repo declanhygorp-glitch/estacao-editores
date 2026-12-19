@@ -1116,6 +1116,13 @@ function payItems(lines,extras){
   const X=extras.filter(i=>!i.adminUser&&(i.amount||i.uid)).map(i=>({key:'x:'+i.id,id:i.id,cat:i.cat,uid:i.uid||'',amount:num(i.amount),paid:!!i.paid,desc:i.desc||'Extra / bônus',lang:'',tid:'',kind:'Extra',extra:true}));
   return [...L,...X];
 }
+// pagou a revisão de um idioma → o editor de vocal daquele idioma também fica pago
+function payEditorsFor(keys,all,L){
+  const out=[];
+  keys.filter(k=>k.endsWith(':r')).forEach(k=>{ const ek=k.slice(0,-2)+':e', ed=all.find(l=>l.key===ek);
+    if(ed&&ed.uid&&!ed.adminUser&&!ed.paid&&!(L[ek]&&L[ek].paid)){ L[ek]={...(L[ek]||{}),paid:true}; out.push(`${userName(ed.uid)} (${ed.desc.replace(/ \(ninguém pegou ainda\)$/,'')})`); } });
+  return out;
+}
 function payPill(x){
   return `<button class="paybtn ${x.paid?'on':''}" data-act="payToggle" data-id="${x.key}" title="Clique para marcar como ${x.paid?'NÃO pago':'pago'}">${x.paid?'✓ Pago':'○ Falta pagar'}</button>`;
 }
@@ -1186,7 +1193,7 @@ function payBoard(f,t,lines,extras,people){
   </div>
   ${body}
   ${livres.length?`<div class="pay-note">✋ <b>${livres.length}</b> ${livres.length===1?'trabalho ainda sem ninguém':'trabalhos ainda sem ninguém'} (≈ ${brl(livreV)}). Aparecem aqui quando alguém pegar.</div>`:''}
-  <div class="pay-note">Administradores / sócios não recebem por filme e não aparecem aqui. Clique no botão <b>Pago / Falta pagar</b> para trocar. Para mudar um valor, digite e clique fora (fica amarelo; ↺ volta ao padrão).</div>
+  <div class="pay-note">Administradores / sócios não recebem por filme e não aparecem aqui. Clique no botão <b>Pago / Falta pagar</b> para trocar. Quando você marca a <b>revisão</b> como paga, o <b>editor daquele idioma</b> fica pago junto. Para mudar um valor, digite e clique fora (fica amarelo; ↺ volta ao padrão).</div>
   ${extraEdit}`;
 }
 function finMonthView(){
@@ -1333,11 +1340,14 @@ const ACT={
   payOpenAll(){ if(payOpen.size) payOpen.clear(); else { filmLines(finFilm).forEach(l=>payOpen.add(l.uid||'_')); filmExtras(finFilm).forEach(i=>payOpen.add(i.uid||'_')); } render(); },
   payToggle(key){ const d=finDoc(finFilm);
     if(key.startsWith('x:')){ const id=key.slice(2); saveFin(finFilm,{...d,items:(d.items||[]).map(i=>i.id===id?{...i,paid:!i.paid}:i)}); return; }
-    const L={...(d.lines||{})}, cur=filmLines(finFilm).find(l=>l.key===key); L[key]={...(L[key]||{}),paid:!(cur&&cur.paid)}; saveFin(finFilm,{...d,lines:L}); },
+    const all=filmLines(finFilm), L={...(d.lines||{})}, cur=all.find(l=>l.key===key), to=!(cur&&cur.paid); L[key]={...(L[key]||{}),paid:to};
+    const extra=to?payEditorsFor([key],all,L):[];
+    saveFin(finFilm,{...d,lines:L}); if(extra.length) toast(`Revisão paga → ${extra.join(', ')} também marcado(s) como pago.`); },
   payPerson(uid){ const d=finDoc(finFilm), mine=payItems(filmLines(finFilm),filmExtras(finFilm)).filter(x=>x.uid===uid), to=mine.some(x=>!x.paid);
     const L={...(d.lines||{})}; mine.filter(x=>!x.extra).forEach(x=>L[x.key]={...(L[x.key]||{}),paid:to});
+    const extra=to?payEditorsFor(mine.filter(x=>!x.extra&&!x.paid).map(x=>x.key),filmLines(finFilm),L):[];
     const ids=new Set(mine.filter(x=>x.extra).map(x=>x.id));
-    saveFin(finFilm,{...d,lines:L,items:(d.items||[]).map(i=>ids.has(i.id)?{...i,paid:to}:i)}); toast(to?`${userName(uid)}: tudo marcado como pago.`:`${userName(uid)}: voltou para falta pagar.`); },
+    saveFin(finFilm,{...d,lines:L,items:(d.items||[]).map(i=>ids.has(i.id)?{...i,paid:to}:i)}); toast(to?`${userName(uid)}: tudo marcado como pago.${extra.length?` Editores dessas revisões também: ${extra.join(', ')}.`:''}`:`${userName(uid)}: voltou para falta pagar.`); },
   finOpenFilm(id){ finFilm=id; finTab='film'; render(); },
   finAdd(){ const d=finDoc(finFilm); saveFin(finFilm,{...d,items:[...(d.items||[]),{id:uidGen(),cat:'gerente',uid:'',desc:'',amount:0,paid:false}]}); },
   async finDel(id){ if(!await confirmBox('Remover extra?','Essa linha será apagada.','Remover',true)) return; const d=finDoc(finFilm); saveFin(finFilm,{...d,items:(d.items||[]).filter(i=>i.id!==id)}); },
